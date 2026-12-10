@@ -2,6 +2,14 @@
 
 One entry per real choice: what was decided, why, and what was rejected. Newest first.
 
+## 2026-12-10: Group by origin, method, and exact path, sorted by code unit
+
+**Decision:** `groupByExactPath` puts exchanges with the same origin, method, and path into one `EndpointGroup`, which holds the exchanges themselves in input order. Paths are not normalized: trailing slashes, letter case, and percent-encoding stay as captured, and the query string is ignored. Groups are keyed by `JSON.stringify([origin, method, path])` and sorted by origin, then path, then method, comparing strings by UTF-16 code unit.
+
+**Why:** This is the deliberately naive baseline that scoring (1.12) and the baseline report (1.14) measure, before pattern detection (E3) turns `/items/3f2a…` into `/items/{itemId}`. Including the origin keeps two APIs that share a path like `/v1/users` apart. FastAPI treats `/items` and `/items/` as different routes, so normalizing paths here could merge real endpoints; E3 decides that deliberately. Joined-string keys can collide, e.g. (`http://h:8`, `1GET`) and (`http://h:81`, `GET`) both join to `http://h:81GET`, and the parser accepts any method; a JSON array can't. Sorting makes the output independent of visit order, so two recordings of the same API give the same groups; `localeCompare` would make that order depend on the runtime's locale (rule 1). Groups keep the exchanges, not indices, because inference needs their bodies; rule 3 concerns what is stored, not what passes between stages. On the eval recording, the 58 kept calls form 23 groups against 21 recorded operations, because `GET /api/v1/items/{id}` splits into three.
+
+**Rejected:** First-seen group order, which changes with how the app was used. Keys joined with a separator, which are only safe if the separator provably never appears in a part. Holding indices into the exchange list, which every later stage would have to pair back up.
+
 ## 2026-11-24: Filter noise with ordered rules that report a reason
 
 **Decision:** `filterExchanges` keeps API calls and records, for every other exchange, its index and the first rule that dropped it: `no-response` (status `null`), `preflight` (`OPTIONS`), `analytics-host` (a built-in domain denylist, matching subdomains), `not-api-resource` (a known non-API Chrome resource type such as `document`, `script`, `image`, `ping`), then `not-json`. Error statuses (4xx, 5xx) are kept. Unknown or missing resource types, including `other`, fall through to the JSON check. A response counts as JSON when its body parsed as JSON (sniffed included), is empty (e.g. 204), or wasn't captured but is typed as JSON.

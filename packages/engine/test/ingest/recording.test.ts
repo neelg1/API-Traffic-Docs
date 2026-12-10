@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { filterExchanges, parseHar } from '../../src/index';
+import { filterExchanges, groupByExactPath, parseHar } from '../../src/index';
 
 // Eval app 1's recorded walkthrough (see eval/recordings/README.md).
 // Assertions cover counts, kinds, and field names only, never values (rule 5).
@@ -73,5 +73,26 @@ describe('filterExchanges on the fastapi-template recording', () => {
     expect(reasons('not-api-resource')).toBe(221);
     expect(reasons('no-response')).toBe(3);
     expect(kept.length + dropped.length).toBe(exchanges.length);
+  });
+});
+
+describe('groupByExactPath on the fastapi-template recording', () => {
+  const groups = groupByExactPath(filterExchanges(exchanges).kept);
+
+  it('groups the 58 kept API calls into 23 exact-path endpoints', () => {
+    expect(groups).toHaveLength(23);
+    expect(groups.reduce((total, g) => total + g.exchanges.length, 0)).toBe(58);
+  });
+
+  it('puts only calls with the group origin, method, and path in each group', () => {
+    for (const g of groups) {
+      expect(g.exchanges.every((e) => e.url.origin === g.origin && e.method === g.method && e.url.path === g.path)).toBe(true);
+    }
+  });
+
+  it('splits one ID endpoint into a group per ID, as expected before pattern detection', () => {
+    // GET /api/v1/items/{id} was called with two item IDs and one invalid ID.
+    const itemReads = groups.filter((g) => g.method === 'GET' && /^\/api\/v1\/items\/[^/]+$/.test(g.path));
+    expect(itemReads).toHaveLength(3);
   });
 });
