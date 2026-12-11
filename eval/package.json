@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "record:fastapi": "node scripts/record-fastapi.ts",
+    "record:mealie": "node scripts/record-mealie.ts",
     "score": "node score.ts",
     "test": "node --test \"lib/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"

@@ -2,10 +2,11 @@
 // request and response to a HAR file. Start the app first: pnpm eval:fastapi up
 // Selectors and success messages follow the template's own Playwright tests.
 // Never print HAR contents or response bodies here (CLAUDE.md rule 5).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Locator, type Page } from 'playwright';
+import { stripAssetBodies } from './strip-asset-bodies.ts';
 
 const BASE_URL = 'http://localhost:8000';
 // The app sends email to Mailcatcher; its API is read from Node, so it isn't recorded.
@@ -288,21 +289,5 @@ try {
   await browser.close();
 }
 
-// Asset bodies (minified JS, CSS, images) are most of the file and nothing in
-// the engine reads them, so drop them. The entries stay: they're the realistic
-// noise the filter must remove. Pretty-print so diffs show what changed.
-const KEEP_BODY_TYPES = new Set(['document', 'xhr', 'fetch']);
-interface HarEntry {
-  _resourceType?: string;
-  response: { content: { text?: string; encoding?: string; comment?: string } };
-}
-const har = JSON.parse(await readFile(HAR_PATH, 'utf8')) as { log: { entries: HarEntry[] } };
-for (const entry of har.log.entries) {
-  const { content } = entry.response;
-  if (content.text === undefined || KEEP_BODY_TYPES.has(entry._resourceType ?? '')) continue;
-  delete content.text;
-  delete content.encoding;
-  content.comment = 'Body omitted by eval/scripts/record-fastapi.ts (static asset)';
-}
-await writeFile(HAR_PATH, `${JSON.stringify(har, null, 2)}\n`);
+await stripAssetBodies(HAR_PATH, 'eval/scripts/record-fastapi.ts');
 console.log(`Saved ${HAR_PATH}`);
