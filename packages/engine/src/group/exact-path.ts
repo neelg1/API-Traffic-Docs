@@ -1,4 +1,4 @@
-import type { Exchange } from '../ingest/exchange';
+import type { Exchange } from '../ingest/exchange.ts';
 
 /** One endpoint: every exchange with the same origin, method, and path. */
 export interface EndpointGroup {

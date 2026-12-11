@@ -1,5 +1,5 @@
-import { mediaType, parseRequestBody, parseResponseBody } from './body';
-import type { EntryResult, Exchange, NameValue, ParseError, ParseResult } from './exchange';
+import { mediaType, parseRequestBody, parseResponseBody } from './body.ts';
+import type { EntryResult, Exchange, NameValue, ParseError, ParseResult } from './exchange.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
