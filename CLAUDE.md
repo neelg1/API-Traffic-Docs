@@ -27,7 +27,7 @@ Update these when the scripts change.
 - `pnpm install` - install all workspaces
 - `pnpm test` - run all tests
 - `pnpm --filter engine test` - engine tests only
-- `pnpm eval` - run the evaluation and write the report
+- `pnpm eval` - score the engine on every committed recording; prints a summary and writes `eval/report.md` (commit it with the change). `pnpm --filter eval test` runs the scorer's own tests
 - `pnpm eval:fastapi up | down | spec` - run eval app 1 (needs Docker) at <http://localhost:8000>, stop it and wipe its data, or save its spec to `eval/ground-truth/`. See `eval/targets/fastapi-template/README.md`
 - `pnpm --filter eval record:fastapi` - record eval app 1 (must be running) to `eval/recordings/fastapi-template.har` with Playwright. Commit recordings made right after a fresh `down` and `up`; first time, run `pnpm --filter eval exec playwright install chromium`. See `eval/recordings/README.md`
 - `pnpm --filter extension dev` - dev build with hot reload into `apps/extension/.output/chrome-mv3-dev`. It does not open Chrome (`web-ext` isn't installed), so load that folder unpacked yourself. React StrictMode checks only run in this build.
