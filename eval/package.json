@@ -6,11 +6,16 @@
   "type": "module",
   "scripts": {
     "record:fastapi": "node scripts/record-fastapi.ts",
+    "score": "node score.ts",
+    "test": "node --test \"lib/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
     "playwright": "1.65.0",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "engine": "workspace:*"
   }
 }

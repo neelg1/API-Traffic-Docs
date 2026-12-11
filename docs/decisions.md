@@ -2,6 +2,22 @@
 
 One entry per real choice: what was decided, why, and what was rejected. Newest first.
 
+## 2026-12-11: Score endpoints one-to-one, with recall over exercised endpoints
+
+**Decision:** `eval/score.ts` (`pnpm eval`) runs the engine (parse, filter, group) on each committed recording and compares the generated endpoints with the app's ground-truth spec. Two endpoints match when the method agrees and the path templates are equivalent ignoring parameter names; a concrete segment never matches a parameter, and a trailing slash counts. Pairing is one-to-one in the generated order, so a second generated endpoint for the same real one counts against precision. An endpoint is *exercised* when an answered request in the recording routes to it, with literal segments winning over parameters (`/users/me` before `/users/{user_id}`); this uses the parsed recording, not the engine's filter, so filter mistakes show up as missed endpoints. Operations listed in `eval/known-spec-issues.md` are excluded from every count. Percentages are truncated with integer arithmetic. The report goes to `eval/report.md` and is committed. The matching logic lives in `eval/lib/match.ts`, tested with Node's built-in `node:test`.
+
+**Why:** It applies the roadmap's matching rule literally, so the baseline shows exactly what exact-path grouping costs: on app 1, 14 of 23 generated endpoints match (60.8% precision) and 14 of 21 exercised endpoints are found (66.6% recall), and all 9 misses are paths with IDs. One-to-one pairing stops pattern detection from looking better by emitting the same endpoint twice. Measuring recall against exercised endpoints separates engine quality from recording coverage, which is reported on its own. A committed report makes each change's effect visible in the diff. `node:test` needs no new dependency.
+
+**Rejected:** Letting a concrete path such as `/items/3f2a…` match `/items/{id}`, which would hide the problem the baseline is meant to measure. Counting every generated endpoint that matches any real one, which rewards duplicates. Adding Vitest to the eval package.
+
+## 2026-12-11: The engine uses Node module resolution and `.ts` import extensions
+
+**Decision:** The engine's tsconfig uses `module` and `moduleResolution` `NodeNext` with `allowImportingTsExtensions` and `erasableSyntaxOnly`, and every relative import names its `.ts` file. The eval package depends on the engine through `"engine": "workspace:*"` and runs it with plain Node 26.
+
+**Why:** Node runs TypeScript by stripping types but doesn't guess file extensions, so extensionless imports only worked inside Vitest. The compiler now rejects an import without an extension, so the engine stays runnable by the eval harness and, later, the CLI, without a build step or a loader such as `tsx`. Vite and Vitest handle `.ts` imports too.
+
+**Rejected:** Adding `tsx` to run the eval, which is a new dependency to work around the engine's import style. Building the engine to JavaScript, which adds a build step before every eval run.
+
 ## 2026-12-10: Group by origin, method, and exact path, sorted by code unit
 
 **Decision:** `groupByExactPath` puts exchanges with the same origin, method, and path into one `EndpointGroup`, which holds the exchanges themselves in input order. Paths are not normalized: trailing slashes, letter case, and percent-encoding stay as captured, and the query string is ignored. Groups are keyed by `JSON.stringify([origin, method, path])` and sorted by origin, then path, then method, comparing strings by UTF-16 code unit.
