@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { filterExchanges, groupByExactPath, parseHar } from '../../src/index';
+import { filterExchanges, groupByExactPath, parseHar } from '../../src/index.ts';
 
 // Eval app 1's recorded walkthrough (see eval/recordings/README.md).
 // Assertions cover counts, kinds, and field names only, never values (rule 5).

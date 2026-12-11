@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseHar, parseHarEntry } from '../../src/ingest/parse-har';
+import { parseHar, parseHarEntry } from '../../src/ingest/parse-har.ts';
 
 // A minimal, valid HAR entry with synthetic values; tests override parts of it.
 function harEntry(overrides: { request?: object; response?: object; [key: string]: unknown } = {}) {

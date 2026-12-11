@@ -1,5 +1,5 @@
-import { isJsonType } from './body';
-import type { Exchange } from './exchange';
+import { isJsonType } from './body.ts';
+import type { Exchange } from './exchange.ts';
 
 /** Why an exchange isn't an API call worth documenting. */
 export type DropReason = 'no-response' | 'preflight' | 'analytics-host' | 'not-api-resource' | 'not-json';

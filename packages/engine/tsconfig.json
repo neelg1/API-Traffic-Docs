@@ -5,8 +5,12 @@
     "lib": ["ES2024"],
     "types": [],
     "target": "ES2024",
-    "module": "Preserve",
-    "moduleResolution": "Bundler",
+    // Node resolution, so the engine also runs under plain Node (eval, CLI):
+    // relative imports need their .ts extension, and only erasable syntax is allowed.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
     "noEmit": true,

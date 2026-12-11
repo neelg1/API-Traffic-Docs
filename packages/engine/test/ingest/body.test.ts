@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mediaType, parseRequestBody, parseResponseBody } from '../../src/ingest/body';
-import { parseHarEntry } from '../../src/ingest/parse-har';
+import { mediaType, parseRequestBody, parseResponseBody } from '../../src/ingest/body.ts';
+import { parseHarEntry } from '../../src/ingest/parse-har.ts';
 
 // Base64 fixtures (synthetic): '{"id":1}', a PNG signature, and invalid UTF-8 bytes FF FE.
 const BASE64_JSON = 'eyJpZCI6MX0=';

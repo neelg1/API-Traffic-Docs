@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Exchange } from '../../src/ingest/exchange';
-import { groupByExactPath, type EndpointGroup } from '../../src/group/exact-path';
+import type { Exchange } from '../../src/ingest/exchange.ts';
+import { groupByExactPath, type EndpointGroup } from '../../src/group/exact-path.ts';
 
 // A synthetic JSON API call; only the index, method, and URL vary.
 function call(index: number, method: string, url: string): Exchange {

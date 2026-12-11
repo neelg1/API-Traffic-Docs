@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Exchange } from '../../src/ingest/exchange';
-import { dropReason, filterExchanges, isAnalyticsHost } from '../../src/ingest/filter';
+import type { Exchange } from '../../src/ingest/exchange.ts';
+import { dropReason, filterExchanges, isAnalyticsHost } from '../../src/ingest/filter.ts';
 
 // A synthetic API call that every rule keeps; tests override parts of it.
 function exchange(overrides: Partial<Exchange> = {}): Exchange {
