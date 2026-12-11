@@ -1,0 +1,29 @@
+# Mealie for eval runs: one container with SQLite, as in Mealie's own
+# SQLite example. The image is pinned by tag and digest so every run uses the
+# same build.
+name: atd-mealie
+
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.31.0@sha256:97e21ac96e9a8d1ee15aaf558ba3f14998936b9d6f334e40ebb4c6c2127dc12f
+    ports:
+      - "9000:9000"
+    # Mealie's docs recommend a limit; Python otherwise holds on to memory.
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    volumes:
+      - mealie-data:/app/data/
+    environment:
+      BASE_URL: http://localhost:9000
+      TZ: UTC
+      # Lets the recording cover the sign-up flow.
+      ALLOW_SIGNUP: "true"
+      # Serves the spec at /openapi.json (the default, made explicit).
+      API_DOCS: "true"
+      # The default admin (changeme@example.com / MyPassword) is kept: synthetic,
+      # local-only, and it appears in recordings by design.
+
+volumes:
+  mealie-data:

@@ -25,6 +25,12 @@ const APPS: readonly EvalApp[] = [
     groundTruth: 'ground-truth/fastapi-template.openapi.json',
     excluded: ['POST /api/v1/password-recovery-html-content/{email}'],
   },
+  {
+    name: 'mealie',
+    recording: 'recordings/mealie.har',
+    groundTruth: 'ground-truth/mealie.openapi.json',
+    excluded: [],
+  },
 ];
 
 const HTTP_METHODS = new Set(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace']);
